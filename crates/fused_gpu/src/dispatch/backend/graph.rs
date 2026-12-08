@@ -2,7 +2,17 @@ use core::cmp::Ordering;
 
 use bitflags::bitflags;
 
-use crate::{dispatch::{CompilationOptions, backend::{Op, kernel::{Kernel, KernelGroup, KernelsChained, LinkedKernel, NodeInput, SaveIndicator}}}, errors::{Error, ErrorKind, GraphErrorContext}, tensor::{f16, bf16}};
+use crate::{
+    dispatch::{
+        CompilationOptions,
+        backend::{
+            Op,
+            kernel::{Kernel, KernelGroup, KernelsChained, LinkedKernel, NodeInput, SaveIndicator},
+        },
+    },
+    errors::{Error, ErrorKind, GraphErrorContext},
+    tensor::{bf16, f16},
+};
 
 /// Identifier of a node in a graph.
 pub type NodeId = usize;

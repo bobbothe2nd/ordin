@@ -3,8 +3,12 @@ use std::vec::Vec;
 
 use crate::{
     dispatch::{
-        CompilationOptions, GpuBackend, GpuBufferBackend, GpuKernelBackend, TargetCompilationOptions, TargetFlags, backend::kernel::{LinkedKernel, RawKernel},
-    }, errors::{Error, ErrorKind}, tensor::{Block, bf16, f16},
+        CompilationOptions, GpuBackend, GpuBufferBackend, GpuKernelBackend,
+        TargetCompilationOptions, TargetFlags,
+        backend::kernel::{LinkedKernel, RawKernel},
+    },
+    errors::{Error, ErrorKind},
+    tensor::{Block, bf16, f16},
 };
 
 pub mod codegen;

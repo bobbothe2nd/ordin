@@ -1,9 +1,13 @@
 use fused_gpu::{
     dispatch::{
-        CompilationOptions, backend::{
-            Axis, ConstOrParam, DType, Graph, GraphOp, NodeId, Op, Param, ParamId, SimpleDType, TensorLayout, ValueId, ValueState, kernel::{LinkedKernel, NodeInput},
+        CompilationOptions,
+        backend::{
+            Axis, ConstOrParam, DType, Graph, GraphOp, NodeId, Op, Param, ParamId, SimpleDType,
+            TensorLayout, ValueId, ValueState,
+            kernel::{LinkedKernel, NodeInput},
         },
-    }, errors::{Error, ErrorKind},
+    },
+    errors::{Error, ErrorKind},
 };
 use std::vec::Vec;
 
@@ -107,7 +111,11 @@ pub fn forward_matmul(
     let a = match a_node {
         NodeInput::Param { param, .. } => ConstOrParam::Param(*param),
         NodeInput::Node(node_id) => match graph.nodes[*node_id].op {
-            GraphOp::Custom { .. } => ConstOrParam::Param(node_params[*node_id].or(saved_params[*node_id]).ok_or(a_err)?),
+            GraphOp::Custom { .. } => ConstOrParam::Param(
+                node_params[*node_id]
+                    .or(saved_params[*node_id])
+                    .ok_or(a_err)?,
+            ),
             GraphOp::Input if let Some(param) = node_params[*node_id] => ConstOrParam::Param(param),
             GraphOp::ConstI32(val) => ConstOrParam::ConstI32(val),
             GraphOp::ConstU32(val) => ConstOrParam::ConstU32(val),
@@ -127,7 +135,11 @@ pub fn forward_matmul(
     let b = match b_node {
         NodeInput::Param { param, .. } => ConstOrParam::Param(*param),
         NodeInput::Node(node_id) => match graph.nodes[*node_id].op {
-            GraphOp::Custom { .. } => ConstOrParam::Param(node_params[*node_id].or(saved_params[*node_id]).ok_or(b_err)?),
+            GraphOp::Custom { .. } => ConstOrParam::Param(
+                node_params[*node_id]
+                    .or(saved_params[*node_id])
+                    .ok_or(b_err)?,
+            ),
             GraphOp::Input if let Some(param) = node_params[*node_id] => ConstOrParam::Param(param),
             GraphOp::ConstI32(val) => ConstOrParam::ConstI32(val),
             GraphOp::ConstU32(val) => ConstOrParam::ConstU32(val),
@@ -245,23 +257,43 @@ pub fn forward_matmul(
                 kernel.raw.load_matrix_sync(param, frag_a, a_idx, k);
             }
             ConstOrParam::ConstBf16(val) => {
-                let val = kernel.raw.def_var(DType::Simple(SimpleDType::BF16), ValueState::Inline, Some(Op::ConstBf16 { val }));
+                let val = kernel.raw.def_var(
+                    DType::Simple(SimpleDType::BF16),
+                    ValueState::Inline,
+                    Some(Op::ConstBf16 { val }),
+                );
                 kernel.raw.fill_frag(frag_a, val);
             }
             ConstOrParam::ConstF16(val) => {
-                let val = kernel.raw.def_var(DType::Simple(SimpleDType::F16), ValueState::Inline, Some(Op::ConstF16 { val }));
+                let val = kernel.raw.def_var(
+                    DType::Simple(SimpleDType::F16),
+                    ValueState::Inline,
+                    Some(Op::ConstF16 { val }),
+                );
                 kernel.raw.fill_frag(frag_a, val);
             }
             ConstOrParam::ConstF32(val) => {
-                let val = kernel.raw.def_var(DType::Simple(SimpleDType::F32), ValueState::Inline, Some(Op::ConstF32 { val }));
+                let val = kernel.raw.def_var(
+                    DType::Simple(SimpleDType::F32),
+                    ValueState::Inline,
+                    Some(Op::ConstF32 { val }),
+                );
                 kernel.raw.fill_frag(frag_a, val);
             }
             ConstOrParam::ConstI32(val) => {
-                let val = kernel.raw.def_var(DType::Simple(SimpleDType::I32), ValueState::Inline, Some(Op::ConstI32 { val }));
+                let val = kernel.raw.def_var(
+                    DType::Simple(SimpleDType::I32),
+                    ValueState::Inline,
+                    Some(Op::ConstI32 { val }),
+                );
                 kernel.raw.fill_frag(frag_a, val);
             }
             ConstOrParam::ConstU32(val) => {
-                let val = kernel.raw.def_var(DType::Simple(SimpleDType::U32), ValueState::Inline, Some(Op::ConstU32 { val }));
+                let val = kernel.raw.def_var(
+                    DType::Simple(SimpleDType::U32),
+                    ValueState::Inline,
+                    Some(Op::ConstU32 { val }),
+                );
                 kernel.raw.fill_frag(frag_a, val);
             }
             _ => unreachable!("expected a_node param or const input"),
@@ -304,23 +336,43 @@ pub fn forward_matmul(
                 kernel.raw.load_matrix_sync(param, frag_b, b_idx, n);
             }
             ConstOrParam::ConstBf16(val) => {
-                let val = kernel.raw.def_var(DType::Simple(SimpleDType::BF16), ValueState::Inline, Some(Op::ConstBf16 { val }));
+                let val = kernel.raw.def_var(
+                    DType::Simple(SimpleDType::BF16),
+                    ValueState::Inline,
+                    Some(Op::ConstBf16 { val }),
+                );
                 kernel.raw.fill_frag(frag_b, val);
             }
             ConstOrParam::ConstF16(val) => {
-                let val = kernel.raw.def_var(DType::Simple(SimpleDType::F16), ValueState::Inline, Some(Op::ConstF16 { val }));
+                let val = kernel.raw.def_var(
+                    DType::Simple(SimpleDType::F16),
+                    ValueState::Inline,
+                    Some(Op::ConstF16 { val }),
+                );
                 kernel.raw.fill_frag(frag_b, val);
             }
             ConstOrParam::ConstF32(val) => {
-                let val = kernel.raw.def_var(DType::Simple(SimpleDType::F32), ValueState::Inline, Some(Op::ConstF32 { val }));
+                let val = kernel.raw.def_var(
+                    DType::Simple(SimpleDType::F32),
+                    ValueState::Inline,
+                    Some(Op::ConstF32 { val }),
+                );
                 kernel.raw.fill_frag(frag_b, val);
             }
             ConstOrParam::ConstI32(val) => {
-                let val = kernel.raw.def_var(DType::Simple(SimpleDType::I32), ValueState::Inline, Some(Op::ConstI32 { val }));
+                let val = kernel.raw.def_var(
+                    DType::Simple(SimpleDType::I32),
+                    ValueState::Inline,
+                    Some(Op::ConstI32 { val }),
+                );
                 kernel.raw.fill_frag(frag_b, val);
             }
             ConstOrParam::ConstU32(val) => {
-                let val = kernel.raw.def_var(DType::Simple(SimpleDType::U32), ValueState::Inline, Some(Op::ConstU32 { val }));
+                let val = kernel.raw.def_var(
+                    DType::Simple(SimpleDType::U32),
+                    ValueState::Inline,
+                    Some(Op::ConstU32 { val }),
+                );
                 kernel.raw.fill_frag(frag_b, val);
             }
             _ => unreachable!("expected a_node param or const input"),

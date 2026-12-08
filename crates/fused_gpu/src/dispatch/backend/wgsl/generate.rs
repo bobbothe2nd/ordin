@@ -1,9 +1,13 @@
 use crate::{
     dispatch::{
-        CompilationOptions, DebugCompilationOptions, backend::{
-            Axis, DType, Op, Param, ParamTy, SimpleDType, TensorLayout, ValueId, ValueState, codegen::{self, def_var_wgsl_smma, newline, tab}, kernel::RawKernel,
+        CompilationOptions, DebugCompilationOptions,
+        backend::{
+            Axis, DType, Op, Param, ParamTy, SimpleDType, TensorLayout, ValueId, ValueState,
+            codegen::{self, def_var_wgsl_smma, newline, tab},
+            kernel::RawKernel,
         },
-    }, errors::{Error, ErrorKind},
+    },
+    errors::{Error, ErrorKind},
 };
 use core::fmt::Write;
 use std::{string::String, vec::Vec};
@@ -61,6 +65,7 @@ pub fn generate_wgsl(
 
     if pretty_print {
         debug!("generated kernel {}:\n{out}", kernel.name);
+        eprintln!("generated kernel {}:\n{out}", kernel.name);
     }
 
     Ok(out)

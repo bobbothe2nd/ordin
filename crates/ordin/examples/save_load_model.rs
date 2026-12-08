@@ -1,3 +1,4 @@
+use log::warn;
 use ordin::{
     dispatch::{
         CompilationOptions, DebugCompilationOptions, GpuContext, Graph, MetaBuilder,
@@ -6,7 +7,6 @@ use ordin::{
     io::BpatHeader,
     nn::{MEAN_SQUARED_ERROR, Optim, add, input, matmul},
 };
-use log::warn;
 use rand_core::{Rng, SeedableRng};
 use rand_xorshift::XorShiftRng;
 use simplelog::*;

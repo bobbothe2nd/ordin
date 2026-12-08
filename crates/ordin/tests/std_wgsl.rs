@@ -104,8 +104,7 @@ fn mul_add_forward_backward() {
 fn matmul_sub_softmax_forward_backward() {
     use simplelog::*;
 
-    let logs =
-        std::fs::File::create("logs/matmul_sub_softmax_forward_backward.log").unwrap();
+    let logs = std::fs::File::create("logs/matmul_sub_softmax_forward_backward.log").unwrap();
     CombinedLogger::init(vec![
         TermLogger::new(
             LevelFilter::Warn,
@@ -198,7 +197,7 @@ fn matmul_sub_softmax_forward_backward() {
 
     ctx.download(out_tensor, &mut dst, 0).unwrap();
     let download = &dst[..1024];
-    println!("{:?}", &download[..64]);
+    println!("{:?}", &download[..]);
     assert!(download.iter().all(|x| *x == 1.0 / 64.0));
 
     ctx.download(&grad_tensors[0], &mut dst, 0).unwrap();
