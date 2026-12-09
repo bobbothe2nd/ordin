@@ -1,11 +1,11 @@
-# `irforge`
+# `ordin`
 
 Advanced graph-based GPU compiler for linear algebra and AI/ML/DL.
 
 ## Usage
 
 ```rust
-use irforge::{
+use ordin::{
     dispatch::{
         CompilationOptions, SimpleDType, DebugCompilationOptions, GpuContext, Graph, MetaBuilder,
         OptCompilationOptions, RawMetaBuf,
@@ -44,7 +44,7 @@ let options = CompilationOptions {
     debug: DebugCompilationOptions::empty(),
 };
 
-graph.set_options(options);
+graph.configure(options);
 graph.define(|| {
     let a = input(&[m, k], SimpleDType::F32);
     let b = input(&[k, n], SimpleDType::F32);
@@ -120,4 +120,4 @@ ctx.save_tensors("data/v2f32_readme.bpat", &in_tensors, BpatHeader::BpatV2f32)
 
 ## Custom Operations
 
-Implementing your own operations is more advanced than in other crates. Examples of such can be found in the source code of `irforge-nn` or the README of `fused_gpu`.
+Implementing your own operations is more advanced than in other crates. Examples of such can be found in the source code of `ordin-nn` or the README of `fused_gpu`.
