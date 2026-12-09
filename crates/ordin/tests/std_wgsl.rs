@@ -102,6 +102,10 @@ fn mul_add_forward_backward() {
 
 #[test]
 fn matmul_sub_softmax_forward_backward() {
+    const M: u32 = 16;
+    const N: u32 = 64;
+    const K: u32 = 32;
+
     use simplelog::*;
 
     let logs = std::fs::File::create("logs/matmul_sub_softmax_forward_backward.log").unwrap();
@@ -132,7 +136,7 @@ fn matmul_sub_softmax_forward_backward() {
     let options = CompilationOptions {
         target: ctx.detect_target(),
         opt: OptCompilationOptions::default(),
-        debug: DebugCompilationOptions::PRETTY_PRINT_IR | DebugCompilationOptions::SOFT_MMA,
+        debug: DebugCompilationOptions::PRETTY_PRINT_IR,
     };
 
     graph.configure(options);
@@ -148,7 +152,7 @@ fn matmul_sub_softmax_forward_backward() {
 
     let meta_binding = RawMetaBuf {
         lr: 1e-3,
-        dims: &[16, 64, 32],
+        dims: &[M, N, K],
     }
     .to_binding();
     let meta = meta.build(&meta_binding).unwrap();
@@ -166,9 +170,9 @@ fn matmul_sub_softmax_forward_backward() {
     let kernels = ctx.compile(&ir).unwrap();
 
     let in_tensors = [
-        ctx.init_tensor_f32(&[16, 32], &[3.0; 512]).unwrap(),
-        ctx.init_tensor_f32(&[32, 64], &[2.0; 2048]).unwrap(),
-        ctx.init_tensor_f32(&[16, 64], &[1.0; 1024]).unwrap(),
+        ctx.init_tensor_f32(&[M, K], &[3.0; (M * K) as usize]).unwrap(),
+        ctx.init_tensor_f32(&[K, N], &[2.0; (K * N) as usize]).unwrap(),
+        ctx.init_tensor_f32(&[M, N], &[1.0; (M * N) as usize]).unwrap(),
     ];
 
     ctx.upload(&saved_tensors.seed, &[1.0_f32; 1024], 0)
@@ -190,25 +194,25 @@ fn matmul_sub_softmax_forward_backward() {
 
     ctx.sync().unwrap();
 
-    let mut dst = [0_f32; 2048];
+    let mut dst = vec![0_f32; (M * N).max(M * K).max(K * N) as usize];
 
     let out_tensor = &saved_tensors.forward_out;
     let grad_tensors = &saved_tensors.grad_tensors;
 
     ctx.download(out_tensor, &mut dst, 0).unwrap();
-    let download = &dst[..1024];
-    println!("{:?}", &download[..]);
-    assert!(download.iter().all(|x| *x == 1.0 / 64.0));
+    let download = &dst[..(M * N) as usize];
+    assert!(download.iter().all(|x| *x == 1.0 / (N as f32)));
 
     ctx.download(&grad_tensors[0], &mut dst, 0).unwrap();
-    let download = &dst[..512];
+    let download = &dst[..(M * K) as usize];
     assert!(download.iter().all(|x| *x == 0.0));
 
     ctx.download(&grad_tensors[1], &mut dst, 0).unwrap();
-    assert!(dst.iter().all(|x| *x == 0.0));
+    let download = &dst[..(K * N) as usize];
+    assert!(download.iter().all(|x| *x == 0.0));
 
     ctx.download(&grad_tensors[2], &mut dst, 0).unwrap();
-    let download = &dst[..1024];
+    let download = &dst[..(M * N) as usize];
     assert!(download.iter().all(|x| *x == 0.0));
 }
 
@@ -229,7 +233,7 @@ fn div_const_softmax_forward_backward() {
     let options = CompilationOptions {
         target: ctx.detect_target(),
         opt: OptCompilationOptions::default(),
-        debug: DebugCompilationOptions::PRETTY_PRINT_IR | DebugCompilationOptions::SOFT_MMA,
+        debug: DebugCompilationOptions::PRETTY_PRINT_IR,
     };
 
     graph.configure(options);
